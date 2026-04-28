@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BI · Pesquisa de Satisfação · Condomínio Fonte Royal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #14161d;
+    --surface2: #1c1f2a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --muted: #7a7f94;
+    --accent: #6c8fff;
+    --accent2: #3dffc0;
+    --red: #ff5c5c;
+    --amber: #ffb84d;
+    --green: #3dffc0;
+    --red-dim: rgba(255,92,92,0.12);
+    --amber-dim: rgba(255,184,77,0.12);
+    --green-dim: rgba(61,255,192,0.12);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .logo-text { font-size: 13px; font-weight: 500; letter-spacing: 0.04em; color: var(--text); }
+  .header-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  nav {
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 6px;
+    transition: all 0.15s;
+  }
+  nav a:hover, nav a.active { background: var(--surface2); color: var(--text); }
+
+  /* ─── LAYOUT ─── */
+  main { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+  .section { margin-bottom: 3rem; }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+  }
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(108,143,255,0.3);
+    background: rgba(108,143,255,0.08);
+    padding: 3px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 1rem;
+  }
+  .hero h1 { font-size: 32px; font-weight: 300; letter-spacing: -0.02em; color: var(--text); margin-bottom: 0.5rem; line-height: 1.2; }
+  .hero h1 strong { font-weight: 600; color: #fff; }
+  .hero-sub { font-size: 14px; color: var(--muted); max-width: 600px; }
+  .hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .hero-stat .num { font-size: 28px; font-weight: 600; color: #fff; font-family: var(--mono); }
+  .hero-stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ─── KPI GRID ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .kpi-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .kpi-card .label { font-size: 11px; color: var(--muted); font-weight: 500; margin-bottom: 8px; line-height: 1.4; }
+  .kpi-card .value { font-size: 28px; font-weight: 600; font-family: var(--mono); line-height: 1; }
+  .kpi-card .bar { height: 3px; border-radius: 2px; background: var(--border); margin-top: 10px; }
+  .kpi-card .bar-fill { height: 3px; border-radius: 2px; transition: width 1s ease; }
+  .kpi-card .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-top: 8px;
+    letter-spacing: 0.04em;
+  }
+  .urgent { color: var(--red); }
+  .urgent .bar-fill { background: var(--red); }
+  .urgent .badge { background: var(--red-dim); color: var(--red); }
+  .warn { color: var(--amber); }
+  .warn .bar-fill { background: var(--amber); }
+  .warn .badge { background: var(--amber-dim); color: var(--amber); }
+  .ok { color: var(--green); }
+  .ok .bar-fill { background: var(--green); }
+  .ok .badge { background: var(--green-dim); color: var(--green); }
+
+  /* ─── CHARTS ─── */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+  @media (max-width: 768px) {
+    .chart-grid, .chart-grid-3 { grid-template-columns: 1fr; }
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .chart-card h3 { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 0.25rem; }
+  .chart-card p { font-size: 11px; color: var(--muted); margin-bottom: 1rem; }
+  .chart-wrap { position: relative; }
+
+  /* ─── OKR TABLE ─── */
+  .okr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 768px) { .okr-grid { grid-template-columns: 1fr; } }
+  .okr-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border-left-width: 3px;
+  }
+  .okr-card.p1 { border-left-color: var(--red); }
+  .okr-card.p2 { border-left-color: var(--amber); }
+  .okr-card.p3 { border-left-color: var(--green); }
+  .okr-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .okr-prio {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 100px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .p1 .okr-prio { background: var(--red-dim); color: var(--red); }
+  .p2 .okr-prio { background: var(--amber-dim); color: var(--amber); }
+  .p3 .okr-prio { background: var(--green-dim); color: var(--green); }
+  .kr {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 5px 0 5px 12px;
+    border-left: 1px solid var(--border2);
+    margin: 4px 0;
+    line-height: 1.5;
+  }
+  .kr::before { content: '→ '; color: var(--border2); font-family: var(--mono); font-size: 10px; }
+
+  /* ─── ACTION PLAN ─── */
+  .action-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .action-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 0 12px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .action-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+  .action-table tr:last-child td { border-bottom: none; }
+  .action-table tr:hover td { background: var(--surface2); }
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+  .pill-red { background: var(--red-dim); color: var(--red); }
+  .pill-amber { background: var(--amber-dim); color: var(--amber); }
+  .pill-green { background: var(--green-dim); color: var(--green); }
+  .pill-blue { background: rgba(108,143,255,0.12); color: var(--accent); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* ─── SCROLL ANIMATION ─── */
+  .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span class="logo-text">FONTE ROYAL · BI Dashboard</span>
+  </div>
+  <nav>
+    <a href="#kpis" class="active">KPIs</a>
+    <a href="#graficos">Gráficos</a>
+    <a href="#okrs">OKRs</a>
+    <a href="#acoes">Ações</a>
+  </nav>
+  <span class="header-meta">68 respondentes · 2025</span>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <div class="hero fade-in">
+    <div class="hero-tag">PESQUISA DE SATISFAÇÃO · PARCIAL 2025</div>
+    <h1>Condomínio <strong>Fonte Royal</strong><br>Painel de Gestão</h1>
+    <p class="hero-sub">Análise completa de 68 respostas. Identifica KPIs críticos, tendências e plano de ação para a nova gestão.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">68</div><div class="lbl">Respondentes</div></div>
+      <div class="hero-stat"><div class="num" style="color:var(--red)">1,6</div><div class="lbl">Nota elevadores (urgente)</div></div>
+      <div class="hero-stat"><div class="num" style="color:var(--amber)">2,7</div><div class="lbl">Satisfação geral</div></div>
+      <div class="hero-stat"><div class="num" style="color:var(--red)">71%</div><div class="lbl">Com problema em elevadores</div></div>
+      <div class="hero-stat"><div class="num" style="color:var(--green)">4,3</div><div class="lbl">Nota portaria Argos</div></div>
+    </div>
+  </div>
+
+  <!-- KPIs SEÇÃO 1 -->
+  <div class="section fade-in" id="kpis">
+    <div class="section-header">
+      <span class="section-title">KPIs de satisfação</span>
+      <div class="section-line"></div>
+      <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">escala 1–5</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card urgent">
+        <div class="label">Funcionamento dos elevadores</div>
+        <div class="value">1,6</div>
+        <div class="bar"><div class="bar-fill" style="width:32%"></div></div>
+        <div class="badge">URGENTE</div>
+      </div>
+      <div class="kpi-card urgent">
+        <div class="label">Loomy — custo-benefício</div>
+        <div class="value">1,9</div>
+        <div class="bar"><div class="bar-fill" style="width:38%"></div></div>
+        <div class="badge">URGENTE</div>
+      </div>
+      <div class="kpi-card urgent">
+        <div class="label">Organização geral</div>
+        <div class="value">2,5</div>
+        <div class="bar"><div class="bar-fill" style="width:50%"></div></div>
+        <div class="badge">CRÍTICO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Percepção geral do condomínio</div>
+        <div class="value">2,7</div>
+        <div class="bar"><div class="bar-fill" style="width:54%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Loomy — serviços</div>
+        <div class="value">2,7</div>
+        <div class="bar"><div class="bar-fill" style="width:54%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Comunicação com moradores</div>
+        <div class="value">2,8</div>
+        <div class="bar"><div class="bar-fill" style="width:56%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Condução das assembleias</div>
+        <div class="value">2,8</div>
+        <div class="bar"><div class="bar-fill" style="width:56%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Organização do estacionamento</div>
+        <div class="value">2,9</div>
+        <div class="bar"><div class="bar-fill" style="width:58%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Limpeza das áreas comuns</div>
+        <div class="value">3,2</div>
+        <div class="bar"><div class="bar-fill" style="width:64%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Administradora Brasileiro</div>
+        <div class="value">3,3</div>
+        <div class="bar"><div class="bar-fill" style="width:66%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="label">Limpeza e manutenção da piscina</div>
+        <div class="value">3,4</div>
+        <div class="bar"><div class="bar-fill" style="width:68%"></div></div>
+        <div class="badge">MEDIANO</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="label">Zeladoria Argos</div>
+        <div class="value">3,7</div>
+        <div class="bar"><div class="bar-fill" style="width:74%"></div></div>
+        <div class="badge">RAZOÁVEL</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="label">Segurança (percepção)</div>
+        <div class="value">3,7</div>
+        <div class="bar"><div class="bar-fill" style="width:74%"></div></div>
+        <div class="badge">RAZOÁVEL</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="label">Portaria Argos</div>
+        <div class="value">4,3</div>
+        <div class="bar"><div class="bar-fill" style="width:86%"></div></div>
+        <div class="badge">BOM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRÁFICOS -->
+  <div class="section fade-in" id="graficos">
+    <div class="section-header">
+      <span class="section-title">Análise visual</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="chart-grid" style="margin-bottom:16px">
+      <div class="chart-card">
+        <h3>Ranking de satisfação por área</h3>
+        <p>Média geral de cada dimensão avaliada (1–5)</p>
+        <div class="chart-wrap" style="height:320px">
+          <canvas id="chartRanking" role="img" aria-label="Gráfico de barras com ranking de satisfação por área do condomínio"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Áreas que precisam de atenção</h3>
+        <p>Número de menções nas respostas abertas</p>
+        <div class="chart-wrap" style="height:320px">
+          <canvas id="chartAreas" role="img" aria-label="Gráfico de pizza com áreas que precisam de atenção segundo os moradores"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid" style="margin-bottom:16px">
+      <div class="chart-card">
+        <h3>Problemas comportamentais</h3>
+        <p>Percentual de moradores que relataram cada problema</p>
+        <div class="chart-wrap" style="height:260px">
+          <canvas id="chartProblemas" role="img" aria-label="Gráfico de barras com percentual de moradores por problema relatado"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Transparência financeira</h3>
+        <p>As informações financeiras são claras para você?</p>
+        <div class="chart-wrap" style="height:260px">
+          <canvas id="chartFinanceiro" role="img" aria-label="Gráfico de rosca com percepção de transparência financeira"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid-3">
+      <div class="chart-card">
+        <h3>Frequência de participação nas assembleias</h3>
+        <p>Engajamento dos moradores</p>
+        <div class="chart-wrap" style="height:220px">
+          <canvas id="chartAssembleias" role="img" aria-label="Gráfico de barras com frequência de participação em assembleias"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3>Incômodo com som alto</h3>
+        <p>Ruído nas unidades</p>
+        <div class="chart-wrap" style="height:220px">
+          <canvas id="chartSom" role="img" aria-label="Gráfico de rosca com frequência de incômodo com som alto"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OKRs -->
+  <div class="section fade-in" id="okrs">
+    <div class="section-header">
+      <span class="section-title">OKRs — Objetivos e resultados-chave</span>
+      <div class="section-line"></div>
+      <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">horizonte 12 meses</span>
+    </div>
+    <div class="okr-grid">
+      <div class="okr-card p1">
+        <div class="okr-title">O1 — Eliminar riscos nos elevadores</div>
+        <div class="okr-prio">PRIORIDADE MÁXIMA</div>
+        <div class="kr">Laudo técnico de todos os elevadores em até 30 dias</div>
+        <div class="kr">Zero elevadores com falha recorrente no trimestre</div>
+        <div class="kr">Nota mínima 3,5/5 em elevadores na próxima pesquisa</div>
+        <div class="kr">Plano de manutenção preventiva mensal com ata publicada</div>
+      </div>
+      <div class="okr-card p1">
+        <div class="okr-title">O2 — Revisar contratos e reduzir custos</div>
+        <div class="okr-prio">PRIORIDADE MÁXIMA</div>
+        <div class="kr">Revisão e comparativo de mercado da Loomy em 60 dias</div>
+        <div class="kr">Reduzir ou eliminar custo Loomy em até 90 dias</div>
+        <div class="kr">Apresentar 3 orçamentos alternativos para cada serviço crítico</div>
+        <div class="kr">Aprovação do regimento interno em assembleia no semestre</div>
+      </div>
+      <div class="okr-card p2">
+        <div class="okr-title">O3 — Reforçar a segurança</div>
+        <div class="okr-prio">ALTA PRIORIDADE</div>
+        <div class="kr">Instalar câmeras nos corredores em até 90 dias</div>
+        <div class="kr">Avaliar e implantar cerca elétrica / concertina nos fundos</div>
+        <div class="kr">Corrigir vulnerabilidade do portão em 45 dias</div>
+        <div class="kr">Nota segurança ≥ 4,0/5 na próxima pesquisa</div>
+      </div>
+      <div class="okr-card p2">
+        <div class="okr-title">O4 — Limpeza e bem-estar nas áreas comuns</div>
+        <div class="okr-prio">ALTA PRIORIDADE</div>
+        <div class="kr">Implementar limpeza semanal nos corredores</div>
+        <div class="kr">Criar protocolo de fiscalização de dejetos de animais com multa</div>
+        <div class="kr">Nota limpeza ≥ 4,0/5 na próxima pesquisa</div>
+        <div class="kr">Reparar brinquedos do parquinho e bancos das áreas comuns</div>
+      </div>
+      <div class="okr-card p3">
+        <div class="okr-title">O5 — Transparência e governança</div>
+        <div class="okr-prio">PRIORIDADE MÉDIA</div>
+        <div class="kr">Publicar balancete mensal até o 5º dia útil</div>
+        <div class="kr">Realizar assembleias trimestrais com ata em 48h</div>
+        <div class="kr">Abrir canal direto de comunicação com o síndico</div>
+        <div class="kr">Aprovação ≥ 80% dos presentes nas assembleias</div>
+      </div>
+      <div class="okr-card p3">
+        <div class="okr-title">O6 — Convivência e organização interna</div>
+        <div class="okr-prio">PRIORIDADE MÉDIA</div>
+        <div class="kr">Publicar e votar regimento interno no 1º trimestre</div>
+        <div class="kr">Emitir notificações e multas para infrações reincidentes</div>
+        <div class="kr">Organizar estacionamento com demarcação e fiscalização</div>
+        <div class="kr">Criar espaço de convivência / bancos na área da piscina</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANO DE AÇÕES -->
+  <div class="section fade-in" id="acoes">
+    <div class="section-header">
+      <span class="section-title">Plano de ações prioritárias</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="chart-card" style="overflow-x:auto">
+      <table class="action-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ação</th>
+            <th>Área</th>
+            <th>Prazo</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">01</td>
+            <td>Contratar laudo técnico completo de todos os elevadores</td>
+            <td><span class="pill pill-red">Estrutura</span></td>
+            <td>30 dias</td>
+            <td><span class="pill pill-red">Urgente</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">02</td>
+            <td>Revisão e pesquisa de mercado do contrato Loomy</td>
+            <td><span class="pill pill-red">Contratos</span></td>
+            <td>45 dias</td>
+            <td><span class="pill pill-red">Urgente</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">03</td>
+            <td>Corrigir vulnerabilidade do portão de veículos</td>
+            <td><span class="pill pill-red">Segurança</span></td>
+            <td>45 dias</td>
+            <td><span class="pill pill-red">Urgente</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">04</td>
+            <td>Resolução definitiva dos elevadores (contrato manutenção)</td>
+            <td><span class="pill pill-red">Estrutura</span></td>
+            <td>60 dias</td>
+            <td><span class="pill pill-red">Urgente</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">05</td>
+            <td>Instalar câmeras nos corredores e escadarias</td>
+            <td><span class="pill pill-amber">Segurança</span></td>
+            <td>90 dias</td>
+            <td><span class="pill pill-amber">Alta</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">06</td>
+            <td>Implantar protocolo de fiscalização de dejetos de animais</td>
+            <td><span class="pill pill-amber">Convivência</span></td>
+            <td>30 dias</td>
+            <td><span class="pill pill-amber">Alta</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">07</td>
+            <td>Organizar demarcação e fiscalização do estacionamento</td>
+            <td><span class="pill pill-amber">Organização</span></td>
+            <td>60 dias</td>
+            <td><span class="pill pill-amber">Alta</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">08</td>
+            <td>Aumentar frequência de limpeza dos corredores</td>
+            <td><span class="pill pill-amber">Limpeza</span></td>
+            <td>15 dias</td>
+            <td><span class="pill pill-amber">Alta</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">09</td>
+            <td>Avaliar e instalar cerca elétrica / concertina no muro dos fundos</td>
+            <td><span class="pill pill-amber">Segurança</span></td>
+            <td>90 dias</td>
+            <td><span class="pill pill-amber">Alta</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">10</td>
+            <td>Votar e aprovar regimento interno em assembleia</td>
+            <td><span class="pill pill-green">Governança</span></td>
+            <td>90 dias</td>
+            <td><span class="pill pill-green">Média</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">11</td>
+            <td>Publicar balancete mensal até 5º dia útil</td>
+            <td><span class="pill pill-green">Financeiro</span></td>
+            <td>Mensal</td>
+            <td><span class="pill pill-green">Média</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:var(--mono);color:var(--muted)">12</td>
+            <td>Reparar parquinho e instalar bancos nas áreas comuns</td>
+            <td><span class="pill pill-green">Infraestrutura</span></td>
+            <td>60 dias</td>
+            <td><span class="pill pill-green">Média</span></td>
+            <td><span class="pill pill-blue">Pendente</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Condomínio Fonte Royal · Pesquisa de Satisfação 2025 · 68 respondentes · Gerado via análise de dados
+</footer>
+
+<script>
+const C = {
+  red: '#ff5c5c',
+  amber: '#ffb84d',
+  green: '#3dffc0',
+  accent: '#6c8fff',
+  muted: '#7a7f94',
+  surface: '#1c1f2a',
+  text: '#e8eaf0',
+  grid: 'rgba(255,255,255,0.05)'
+};
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: C.grid }, ticks: { color: C.muted, font: { family: "'DM Sans'" } } },
+    y: { grid: { color: C.grid }, ticks: { color: C.muted, font: { family: "'DM Sans'" } }, beginAtZero: true }
+  }
+};
+
+// Chart 1 – Ranking
+new Chart(document.getElementById('chartRanking'), {
+  type: 'bar',
+  data: {
+    labels: ['Elevadores','Loomy CB','Organização','Percepção','Loomy Srv','Comunicação','Assembleias','Estacion.','Limpeza','Administr.','Piscina','Zeladoria','Segurança','Portaria'],
+    datasets: [{
+      data: [1.6, 1.9, 2.5, 2.7, 2.7, 2.8, 2.8, 2.9, 3.2, 3.3, 3.4, 3.7, 3.7, 4.3],
+      backgroundColor: [C.red,C.red,C.red,C.amber,C.amber,C.amber,C.amber,C.amber,C.amber,C.amber,C.amber,C.green,C.green,C.green],
+      borderRadius: 4,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    ...baseOpts,
+    indexAxis: 'y',
+    scales: {
+      x: { ...baseOpts.scales.x, min: 0, max: 5, ticks: { color: C.muted, callback: v => v.toFixed(1) } },
+      y: { ...baseOpts.scales.y, grid: { display: false }, ticks: { color: C.text, font: { size: 11 } } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ' Nota: ' + ctx.raw.toFixed(1) + '/5' } }
+    }
+  }
+});
+
+// Chart 2 – Áreas
+new Chart(document.getElementById('chartAreas'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Estrutura/Elevadores','Custos/Taxa','Organização interna','Limpeza','Segurança','Convivência'],
+    datasets: [{
+      data: [59, 51, 34, 28, 25, 19],
+      backgroundColor: [C.red, C.amber, '#a78fff', C.accent, '#ff9f7a', C.muted],
+      borderColor: '#14161d',
+      borderWidth: 3,
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+        labels: { color: C.muted, font: { size: 11, family: "'DM Sans'" }, padding: 12, boxWidth: 10, boxHeight: 10 }
+      },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw + ' menções' } }
+    }
+  }
+});
+
+// Chart 3 – Problemas comportamentais
+new Chart(document.getElementById('chartProblemas'), {
+  type: 'bar',
+  data: {
+    labels: ['Problema\nno elevador','Estacion.\nirregular','Dejetos\nde animais','Situações de\ninsegurança'],
+    datasets: [{
+      data: [71, 78, 76, 45],
+      backgroundColor: [C.red, C.amber, C.amber, C.accent],
+      borderRadius: 4,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { ...baseOpts.scales.x, grid: { display: false }, ticks: { color: C.muted, font: { size: 10 } } },
+      y: { ...baseOpts.scales.y, max: 100, ticks: { color: C.muted, callback: v => v + '%' } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.raw + '% dos moradores' } }
+    }
+  }
+});
+
+// Chart 4 – Transparência financeira
+new Chart(document.getElementById('chartFinanceiro'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Sim (claro)', 'Parcialmente', 'Não'],
+    datasets: [{
+      data: [18, 35, 14],
+      backgroundColor: [C.green, C.amber, C.red],
+      borderColor: '#14161d',
+      borderWidth: 3,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+        labels: { color: C.muted, font: { size: 11, family: "'DM Sans'" }, padding: 12, boxWidth: 10, boxHeight: 10 }
+      },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.label + ': ' + ctx.raw + ' moradores' } }
+    }
+  }
+});
+
+// Chart 5 – Assembleias
+new Chart(document.getElementById('chartAssembleias'), {
+  type: 'bar',
+  data: {
+    labels: ['Sempre', 'Às vezes', 'Nunca'],
+    datasets: [{
+      data: [35, 27, 6],
+      backgroundColor: [C.green, C.amber, C.red],
+      borderRadius: 4,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { ...baseOpts.scales.x, grid: { display: false }, ticks: { color: C.muted } },
+      y: { ...baseOpts.scales.y, ticks: { color: C.muted, stepSize: 10 } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ' ' + ctx.raw + ' moradores' } }
+    }
+  }
+});
+
+// Chart 6 – Som alto
+new Chart(document.getElementById('chartSom'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Nunca', 'Raramente', 'Às vezes', 'Frequente'],
+    datasets: [{
+      data: [21, 20, 18, 9],
+      backgroundColor: [C.green, '#a3ffdc', C.amber, C.red],
+      borderColor: '#14161d',
+      borderWidth: 3,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        display: true,
+        position: 'bottom',
+        labels: { color: C.muted, font: { size: 10, family: "'DM Sans'" }, padding: 8, boxWidth: 10, boxHeight: 10 }
+      }
+    }
+  }
+});
+
+// Scroll fade-in
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// Nav active state
+const sections = document.querySelectorAll('.section, .hero');
+const navLinks = document.querySelectorAll('nav a');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('active'));
+      const id = e.target.id;
+      const link = document.querySelector(`nav a[href="#${id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('#kpis,#graficos,#okrs,#acoes').forEach(s => io.observe(s));
+</script>
+</body>
+</html>
